@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getStoredToken, searchTransactions } from '../api/eraContext'
+import { fetchFlaggedTransactions, hasTokens } from '../api/claudeProxy'
 
 const FIVE_MINUTES = 1000 * 60 * 5
 
@@ -7,9 +7,9 @@ const FIVE_MINUTES = 1000 * 60 * 5
 export function useFlaggedTransactions() {
   const query = useQuery({
     queryKey: ['transactions', 'flagged'],
-    queryFn: () => searchTransactions({ flagged: true, needs_review: true, limit: 100 }),
+    queryFn: () => fetchFlaggedTransactions(),
     staleTime: FIVE_MINUTES,
-    enabled: Boolean(getStoredToken()),
+    enabled: hasTokens(),
   })
 
   return {

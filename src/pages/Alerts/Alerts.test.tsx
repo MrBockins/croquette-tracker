@@ -35,7 +35,11 @@ describe('Alerts', () => {
 
   it('renders flagged transactions and over-budget alerts', () => {
     mockFlagged.mockReturnValue({
-      data: { transactions: [{ transaction_key: 't1', date: '2026-06-20', description: 'Suspicious', amount: -99, flagged: true }] },
+      data: {
+        transactions: [
+          { id: 't1', date: '2026-06-20', merchant: 'Suspicious Co', amount: -99, currency: 'CAD', category: 'Shopping', isFlagged: true, flagReason: 'Unusual amount' },
+        ],
+      },
       isLoading: false,
       isError: false,
       refetch,

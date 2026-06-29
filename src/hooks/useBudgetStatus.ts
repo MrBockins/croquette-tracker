@@ -5,7 +5,7 @@ import { useSpending } from './useSpending'
 
 /**
  * Merges configured budget targets with live spending. Matches a target to a
- * spending category first by `categoryKey`, then by a case-insensitive name
+ * spending category first by `categoryKey`, then by a case-insensitive label
  * match. Targets with no matching category report zero spend.
  */
 export function deriveBudgetStatuses(
@@ -13,17 +13,16 @@ export function deriveBudgetStatuses(
   categories: SpendingCategory[],
 ): BudgetStatus[] {
   const byKey = new Map<string, SpendingCategory>()
-  const byName = new Map<string, SpendingCategory>()
+  const byLabel = new Map<string, SpendingCategory>()
   for (const c of categories) {
-    if (c.category_key) byKey.set(c.category_key, c)
-    if (c.category_name) byName.set(c.category_name.toLowerCase(), c)
+    if (c.categoryKey) byKey.set(c.categoryKey, c)
+    if (c.label) byLabel.set(c.label.toLowerCase(), c)
   }
 
   return targets.map((target) => {
     const match =
-      (target.categoryKey && byKey.get(target.categoryKey)) ||
-      byName.get(target.label.toLowerCase())
-    const spent = match ? Math.abs(match.amount) : 0
+      (target.categoryKey && byKey.get(target.categoryKey)) || byLabel.get(target.label.toLowerCase())
+    const spent = match ? Math.abs(match.spent) : 0
     const remaining = target.budget - spent
     const ratio = target.budget > 0 ? spent / target.budget : 0
 
@@ -42,7 +41,7 @@ export function deriveBudgetStatuses(
 
 /** Budget gauge data derived from configured targets + current-month spending. */
 export function useBudgetStatus() {
-  const { data, isLoading, isError, refetch, isFetching } = useSpending('this_month')
+  const { data, isLoading, isError, refetch, isFetching } = useSpending()
 
   const statuses: BudgetStatus[] = deriveBudgetStatuses(BUDGET_TARGETS, data?.categories ?? [])
 

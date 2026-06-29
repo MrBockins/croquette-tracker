@@ -15,8 +15,8 @@ describe('Transactions', () => {
     mockUseTransactions.mockReturnValue({
       data: {
         transactions: [
-          { transaction_key: 't1', date: '2026-06-20', description: 'Coffee', merchant: 'Cafe', amount: -4.5 },
-          { transaction_key: 't2', date: '2026-06-19', description: 'Payday', amount: 2000 },
+          { id: 't1', date: '2026-06-20', merchant: 'Cafe', amount: -4.5, currency: 'CAD', category: 'Dining', isFlagged: false },
+          { id: 't2', date: '2026-06-19', merchant: 'Payroll', amount: 2000, currency: 'CAD', category: 'Income', isFlagged: false },
         ],
       },
       isLoading: false,

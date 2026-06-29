@@ -9,11 +9,13 @@ const targets: BudgetTarget[] = [
   { label: 'Rent', budget: 2000, icon: '🏠', fixed: true },
 ]
 
+function cat(partial: Partial<SpendingCategory>): SpendingCategory {
+  return { label: '', categoryKey: '', spent: 0, currency: 'CAD', ...partial }
+}
+
 describe('deriveBudgetStatuses', () => {
   it('matches a target to a category by categoryKey', () => {
-    const categories: SpendingCategory[] = [
-      { category_key: 'fcat_dining', category_name: 'Restaurants', amount: 100 },
-    ]
+    const categories = [cat({ label: 'Restaurants', categoryKey: 'fcat_dining', spent: 100 })]
     const [dining] = deriveBudgetStatuses(targets, categories)
     expect(dining.spent).toBe(100)
     expect(dining.remaining).toBe(300)
@@ -21,10 +23,8 @@ describe('deriveBudgetStatuses', () => {
     expect(dining.level).toBe('green')
   })
 
-  it('falls back to matching by category name when no key is set', () => {
-    const categories: SpendingCategory[] = [
-      { category_key: 'fcat_x', category_name: 'Shopping', amount: 180 },
-    ]
+  it('falls back to matching by label when no key matches', () => {
+    const categories = [cat({ label: 'Shopping', categoryKey: 'fcat_other', spent: 180 })]
     const statuses = deriveBudgetStatuses(targets, categories)
     const shopping = statuses.find((s) => s.label === 'Shopping')!
     expect(shopping.spent).toBe(180)
@@ -44,9 +44,7 @@ describe('deriveBudgetStatuses', () => {
   })
 
   it('treats negative amounts as positive spend', () => {
-    const categories: SpendingCategory[] = [
-      { category_key: 'fcat_dining', category_name: 'Dining', amount: -200 },
-    ]
+    const categories = [cat({ label: 'Dining', categoryKey: 'fcat_dining', spent: -200 })]
     const [dining] = deriveBudgetStatuses(targets, categories)
     expect(dining.spent).toBe(200)
   })

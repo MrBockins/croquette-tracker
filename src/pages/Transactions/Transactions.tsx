@@ -4,11 +4,11 @@ import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { ErrorBoundary } from '../../components/ErrorBoundary/ErrorBoundary'
 import { useTransactions } from '../../hooks/useTransactions'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
-import type { Transaction } from '../../types'
+import type { ProxyTransaction } from '../../types'
 import { formatCurrency } from '../../utils/formatCurrency'
 import styles from './Transactions.module.scss'
 
-function TransactionRow({ tx }: { tx: Transaction }) {
+function TransactionRow({ tx }: { tx: ProxyTransaction }) {
   const isInflow = tx.amount > 0
   const date = new Date(tx.date)
   const dateLabel = Number.isNaN(date.getTime())
@@ -20,20 +20,20 @@ function TransactionRow({ tx }: { tx: Transaction }) {
       <Group justify="space-between" wrap="nowrap">
         <Stack gap={0} style={{ minWidth: 0 }}>
           <Text fw={500} truncate>
-            {tx.merchant || tx.description}
+            {tx.merchant}
           </Text>
           <Group gap="xs">
             <Text size="xs" c="dimmed">
               {dateLabel}
             </Text>
-            {tx.category_name && (
+            {tx.category && (
               <Badge size="xs" variant="light" color="gray">
-                {tx.category_name}
+                {tx.category}
               </Badge>
             )}
-            {tx.pending && (
+            {tx.isFlagged && (
               <Badge size="xs" variant="light" color="yellow">
-                pending
+                flagged
               </Badge>
             )}
           </Group>
@@ -48,7 +48,7 @@ function TransactionRow({ tx }: { tx: Transaction }) {
 }
 
 function TransactionsContent() {
-  const { data, isLoading, refetch } = useTransactions({ limit: 50 })
+  const { data, isLoading, refetch } = useTransactions(20)
   const { ref } = usePullToRefresh(() => refetch())
   const transactions = data?.transactions ?? []
 
@@ -72,7 +72,7 @@ function TransactionsContent() {
         ) : (
           <Stack gap="sm" data-testid="transaction-list">
             {transactions.map((tx) => (
-              <TransactionRow key={tx.transaction_key} tx={tx} />
+              <TransactionRow key={tx.id} tx={tx} />
             ))}
           </Stack>
         )}

@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { getCashFlow, getStoredToken } from '../api/eraContext'
+import { fetchCashFlow, hasTokens } from '../api/claudeProxy'
 
 const ONE_HOUR = 1000 * 60 * 60
 
 /** Three-month cash flow summary for the Dashboard snapshot. */
-export function useCashFlow(numPeriods = 3) {
+export function useCashFlow() {
   const query = useQuery({
     queryKey: ['cashflow'],
-    queryFn: () => getCashFlow(numPeriods),
+    queryFn: () => fetchCashFlow(),
     staleTime: ONE_HOUR,
-    enabled: Boolean(getStoredToken()),
+    enabled: hasTokens(),
   })
 
   return {

@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { getStoredToken, listTransactions, type ListTransactionsParams } from '../api/eraContext'
+import { fetchTransactions, hasTokens } from '../api/claudeProxy'
 
 const FIVE_MINUTES = 1000 * 60 * 5
 
-/** Recent transactions, with optional filters (category, account, date range). */
-export function useTransactions(params: ListTransactionsParams = { limit: 50 }) {
+/** Recent transactions (default 20 most recent). */
+export function useTransactions(limit = 20) {
   const query = useQuery({
-    queryKey: ['transactions', 'recent', params],
-    queryFn: () => listTransactions(params),
+    queryKey: ['transactions', 'recent', limit],
+    queryFn: () => fetchTransactions(limit),
     staleTime: FIVE_MINUTES,
-    enabled: Boolean(getStoredToken()),
+    enabled: hasTokens(),
   })
 
   return {

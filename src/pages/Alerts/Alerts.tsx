@@ -53,14 +53,14 @@ function AlertsContent() {
           ))}
 
           {flaggedTx.map((tx) => (
-            <Paper key={tx.transaction_key} radius="md" p="sm" withBorder data-testid="alert-flagged">
+            <Paper key={tx.id} radius="md" p="sm" withBorder data-testid="alert-flagged">
               <Group justify="space-between" wrap="nowrap">
                 <Stack gap={0} style={{ minWidth: 0 }}>
                   <Text fw={500} truncate>
-                    {tx.merchant || tx.description}
+                    {tx.merchant}
                   </Text>
                   <Text size="xs" c="dimmed">
-                    Flagged for review
+                    {tx.flagReason || 'Flagged for review'}
                   </Text>
                 </Stack>
                 <Text fw={600} style={{ whiteSpace: 'nowrap' }}>

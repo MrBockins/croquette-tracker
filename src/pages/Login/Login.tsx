@@ -1,38 +1,53 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Paper, PasswordInput, Stack, Text, Title } from '@mantine/core'
 import { useNavigate } from 'react-router-dom'
-import { validateToken } from '../../api/eraContext'
+import { validateTokensDetailed } from '../../api/claudeProxy'
 import { useAppStore } from '../../store/useAppStore'
 import styles from './Login.module.scss'
 
 export function Login() {
   const navigate = useNavigate()
   const setToken = useAppStore((s) => s.setToken)
+  const setAnthropicKey = useAppStore((s) => s.setAnthropicKey)
 
-  const [value, setValue] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [anthropicKey, setAnthropicKeyValue] = useState('')
+  const [eraToken, setEraTokenValue] = useState('')
+  const [anthropicError, setAnthropicError] = useState<string | null>(null)
+  const [eraError, setEraError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [visible, setVisible] = useState(false)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    const token = value.trim()
-    if (!token) {
-      setError('Please enter your Era Context token')
-      return
-    }
+    const ak = anthropicKey.trim()
+    const et = eraToken.trim()
+
+    setAnthropicError(ak ? null : 'Anthropic API key is required')
+    setEraError(et ? null : 'Era Context token is required')
+    setFormError(null)
+    if (!ak || !et) return
 
     setLoading(true)
-    setError(null)
     try {
-      const ok = await validateToken(token)
-      if (!ok) {
-        setError('That token was rejected. Double-check it and try again.')
+      const result = await validateTokensDetailed(ak, et)
+      if (!result.ok) {
+        const reason = result.error ?? 'Validation failed'
+        if (reason.toLowerCase().includes('anthropic')) {
+          setAnthropicError(reason)
+        } else if (reason.toLowerCase().includes('era context')) {
+          setEraError(reason)
+        } else {
+          setFormError(reason)
+        }
         return
       }
-      setToken(token)
+      // Persist both credentials, then enter the app.
+      setAnthropicKey(ak)
+      setToken(et)
       navigate('/', { replace: true })
     } catch {
-      setError('Could not reach Era Context. Please try again.')
+      setFormError('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -45,29 +60,53 @@ export function Login() {
           <Stack gap="md">
             <Stack gap={4} align="center">
               <Text size="2.5rem" aria-hidden>
-                🍴
+                🐾
               </Text>
               <Title order={2} ta="center">
                 Croquette Tracker
               </Title>
-              <Text c="dimmed" size="sm" ta="center">
-                Enter your Era Context token to connect your finances.
-              </Text>
             </Stack>
 
             <PasswordInput
-              label="Era Context token"
-              placeholder="paste your bearer token"
-              value={value}
-              onChange={(e) => setValue(e.currentTarget.value)}
-              error={error}
-              data-testid="token-input"
+              label="Anthropic API Key"
+              placeholder="sk-ant-..."
+              value={anthropicKey}
+              onChange={(e) => setAnthropicKeyValue(e.currentTarget.value)}
+              error={anthropicError}
+              data-testid="anthropic-key-input"
               autoComplete="off"
+              visible={visible}
+              onVisibilityChange={setVisible}
+              visibilityToggleButtonProps={{ 'aria-label': 'Toggle visibility' }}
             />
+
+            <PasswordInput
+              label="Era Context Token"
+              placeholder="fmk-..."
+              value={eraToken}
+              onChange={(e) => setEraTokenValue(e.currentTarget.value)}
+              error={eraError}
+              data-testid="era-token-input"
+              autoComplete="off"
+              visible={visible}
+              onVisibilityChange={setVisible}
+              visibilityToggleButtonProps={{ 'aria-label': 'Toggle visibility' }}
+            />
+
+            {formError && (
+              <Text c="red" size="sm" data-testid="form-error">
+                {formError}
+              </Text>
+            )}
 
             <Button type="submit" loading={loading} fullWidth data-testid="login-submit">
               Connect
             </Button>
+
+            <Text c="dimmed" size="xs" ta="center">
+              Your keys are stored locally on this device only. Never shared or sent to any server
+              other than their respective APIs.
+            </Text>
           </Stack>
         </form>
       </Paper>

@@ -1,13 +1,13 @@
 import { create } from 'zustand'
-import { TOKEN_STORAGE_KEY } from '../api/eraContext'
+import { ANTHROPIC_KEY_STORAGE_KEY, TOKEN_STORAGE_KEY } from '../api/claudeProxy'
 
 export type ColorScheme = 'light' | 'dark'
 
 const COLOR_SCHEME_KEY = 'era_color_scheme'
 
-function readToken(): string | null {
+function readString(key: string): string | null {
   try {
-    return localStorage.getItem(TOKEN_STORAGE_KEY)
+    return localStorage.getItem(key)
   } catch {
     return null
   }
@@ -22,48 +22,71 @@ function readColorScheme(): ColorScheme {
   }
 }
 
+function writeString(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    /* ignore storage errors (private mode, quota) */
+  }
+}
+
+function removeString(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    /* ignore */
+  }
+}
+
 interface AppState {
+  /** Era Context MCP token. */
   token: string | null
+  /** Anthropic API key. */
+  anthropicKey: string | null
   colorScheme: ColorScheme
   setToken: (token: string) => void
   clearToken: () => void
+  setAnthropicKey: (key: string) => void
+  clearAnthropicKey: () => void
   toggleColorScheme: () => void
 }
 
 /**
- * Global app state, deliberately limited to auth token + color scheme. Both are
- * mirrored to localStorage so they survive reloads and stay in sync with the
- * Era Context API client (which reads the token from localStorage directly).
+ * Global app state, deliberately limited to the two API credentials + color
+ * scheme. All three are mirrored to localStorage so they survive reloads and
+ * stay in sync with the Claude proxy client (which reads the tokens from
+ * localStorage directly).
  */
 export const useAppStore = create<AppState>((set, get) => ({
-  token: readToken(),
+  token: readString(TOKEN_STORAGE_KEY),
+  anthropicKey: readString(ANTHROPIC_KEY_STORAGE_KEY),
   colorScheme: readColorScheme(),
 
   setToken: (token) => {
-    try {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token)
-    } catch {
-      /* ignore storage errors (private mode, quota) */
-    }
+    writeString(TOKEN_STORAGE_KEY, token)
     set({ token })
   },
 
   clearToken: () => {
-    try {
-      localStorage.removeItem(TOKEN_STORAGE_KEY)
-    } catch {
-      /* ignore */
-    }
+    // Clearing the session clears both credentials.
+    removeString(TOKEN_STORAGE_KEY)
     set({ token: null })
+    get().clearAnthropicKey()
+  },
+
+  setAnthropicKey: (key) => {
+    writeString(ANTHROPIC_KEY_STORAGE_KEY, key)
+    set({ anthropicKey: key })
+  },
+
+  clearAnthropicKey: () => {
+    removeString(ANTHROPIC_KEY_STORAGE_KEY)
+    set({ anthropicKey: null })
   },
 
   toggleColorScheme: () => {
     const next: ColorScheme = get().colorScheme === 'dark' ? 'light' : 'dark'
-    try {
-      localStorage.setItem(COLOR_SCHEME_KEY, next)
-    } catch {
-      /* ignore */
-    }
+    writeString(COLOR_SCHEME_KEY, next)
     set({ colorScheme: next })
   },
 }))

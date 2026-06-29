@@ -7,10 +7,11 @@ import { DebtTracker } from './pages/DebtTracker/DebtTracker'
 import { Login } from './pages/Login/Login'
 import { Transactions } from './pages/Transactions/Transactions'
 
-/** Gate for authenticated routes: redirects to /login when no token is stored. */
+/** Gate for authenticated routes: redirects to /login unless both tokens are stored. */
 function ProtectedRoute() {
   const token = useAppStore((s) => s.token)
-  if (!token) return <Navigate to="/login" replace />
+  const anthropicKey = useAppStore((s) => s.anthropicKey)
+  if (!token || !anthropicKey) return <Navigate to="/login" replace />
   return <Outlet />
 }
 

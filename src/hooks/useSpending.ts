@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { analyzeSpending, getStoredToken } from '../api/eraContext'
+import { fetchSpending, hasTokens } from '../api/claudeProxy'
 
 const FIVE_MINUTES = 1000 * 60 * 5
 
 /** Spending grouped by category for the current month. */
-export function useSpending(period = 'this_month') {
+export function useSpending() {
   const query = useQuery({
-    queryKey: ['spending', period],
-    queryFn: () => analyzeSpending(period),
+    queryKey: ['spending', 'this_month'],
+    queryFn: () => fetchSpending(),
     staleTime: FIVE_MINUTES,
-    enabled: Boolean(getStoredToken()),
+    enabled: hasTokens(),
   })
 
   return {

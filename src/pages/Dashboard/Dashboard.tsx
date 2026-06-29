@@ -15,7 +15,7 @@ import { formatCurrency } from '../../utils/formatCurrency'
 import styles from './Dashboard.module.scss'
 
 function MonthlySnapshot() {
-  const { data, isLoading } = useCashFlow(3)
+  const { data, isLoading } = useCashFlow()
   const latest = data?.periods?.[data.periods.length - 1]
   if (isLoading || !latest) return null
 
@@ -30,9 +30,9 @@ function MonthlySnapshot() {
         </Stack>
         <Stack gap={0}>
           <Text size="xs" c="dimmed">
-            Expenses
+            Spending
           </Text>
-          <Text fw={600}>{formatCurrency(latest.expenses)}</Text>
+          <Text fw={600}>{formatCurrency(latest.spending)}</Text>
         </Stack>
         <Stack gap={0}>
           <Text size="xs" c="dimmed">
@@ -49,7 +49,7 @@ function MonthlySnapshot() {
 
 function DashboardContent() {
   const { data: statuses, isLoading, refetch } = useBudgetStatus()
-  const { data: spending } = useSpending('this_month')
+  const { data: spending } = useSpending()
   const { data: flagged } = useFlaggedTransactions()
   const { ref } = usePullToRefresh(() => refetch())
 
