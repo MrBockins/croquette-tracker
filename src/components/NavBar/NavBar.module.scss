@@ -1,0 +1,37 @@
+@use '../../styles/variables' as v;
+@use '../../styles/mixins' as m;
+
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: v.$nav-height;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: light-dark(v.$color-surface-light, v.$color-surface-dark);
+  border-top: 1px solid light-dark(#e9ecef, #2c2e33);
+  z-index: 100;
+}
+
+.item {
+  @include m.flex-column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 2px;
+  color: v.$color-text-dim;
+  font-size: v.$font-xs;
+  transition: color 120ms ease;
+}
+
+.active {
+  color: v.$color-green;
+}
+
+.label {
+  font-size: v.$font-xs;
+  line-height: 1;
+}

@@ -1,0 +1,43 @@
+@use 'variables' as v;
+
+// Mobile-first breakpoint helper: styles inside apply at >= the given width.
+// Usage: @include respond(md) { ... }
+@mixin respond($bp) {
+  @if $bp == sm {
+    @media (min-width: v.$bp-sm) {
+      @content;
+    }
+  } @else if $bp == md {
+    @media (min-width: v.$bp-md) {
+      @content;
+    }
+  } @else if $bp == lg {
+    @media (min-width: v.$bp-lg) {
+      @content;
+    }
+  }
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// Standard card surface used across components.
+@mixin card {
+  border-radius: v.$radius-lg;
+  padding: v.$space-md;
+  background: light-dark(v.$color-surface-light, v.$color-surface-dark);
+}

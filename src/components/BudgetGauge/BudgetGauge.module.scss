@@ -1,0 +1,16 @@
+@use '../../styles/variables' as v;
+
+.gauge {
+  width: 100%;
+
+  // Subtle left accent that picks up the gauge's status colour via data-level.
+  &[data-level='green'] {
+    border-left: 3px solid v.$color-green;
+  }
+  &[data-level='yellow'] {
+    border-left: 3px solid v.$color-yellow;
+  }
+  &[data-level='red'] {
+    border-left: 3px solid v.$color-red;
+  }
+}

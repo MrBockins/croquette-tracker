@@ -1,0 +1,38 @@
+// Mantine's CSS is imported in main.tsx (the supported Mantine 7 approach,
+// which guarantees correct layer ordering). This file owns base resets and
+// app-wide layout that sits on top of Mantine.
+@use 'variables' as v;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  // Reserve space for the fixed bottom navigation on every page.
+  overscroll-behavior-y: contain;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+// Constrain content to a comfortable mobile column, centered on larger screens.
+.app-shell {
+  width: 100%;
+  max-width: v.$content-max-width;
+  margin: 0 auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

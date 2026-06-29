@@ -1,0 +1,13 @@
+@use '../../styles/variables' as v;
+@use '../../styles/mixins' as m;
+
+.wrapper {
+  @include m.flex-center;
+  min-height: 100dvh;
+  padding: v.$space-md;
+}
+
+.card {
+  width: 100%;
+  max-width: 360px;
+}
